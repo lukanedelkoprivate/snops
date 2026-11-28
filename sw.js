@@ -1,4 +1,4 @@
-const CACHE = 'snops-c7262b340223';
+const CACHE = 'snops-d0209fd749e0';
 const FONTS = 'snops-fonts';
 const FILES = [
   "cards/CA.jpg",

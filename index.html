@@ -1012,7 +1012,17 @@ const STRINGS = {
         joker: ['Joker in your pocket', 'Earn a joker.'],
         hardWin: ['Sharp memory', 'Win a match in Hard.'],
         extremeWin: ['Beat the machine', 'Win a match in Extreme.'],
-        allNames: ['The whole family', `Beat every opponent: ${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}.`]
+        allNames: ['The whole family', `Beat every opponent: ${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}.`],
+        coins1000: ['First thousand', 'Collect 1,000 krajcars.'],
+        coins10000: ['Full chest', 'Collect 10,000 krajcars.'],
+        coins100000: ['Royal treasure', 'Collect 100,000 krajcars.'],
+        jokerUsed: ['Second chance', 'Use a joker.'],
+        forties10: ['Royal house', 'Declare 40 ten times.'],
+        hands200: ['Old hand', 'Win 200 hands.'],
+        extreme10: ['Master of the machine', 'Win 10 matches in Extreme.'],
+        exact66: ['Exactly 66', 'Claim 66 with exactly 66 points.'],
+        doubleMarriage: ['Double wedding', 'Declare two marriages in one hand.'],
+        quickMatch: ['Lightning', 'Win a match in 3 hands.']
       };
     },
     jokerName: 'Joker',
@@ -1230,7 +1240,17 @@ const STRINGS = {
         joker: ['Džoker v žepu', 'Dobi džokerja.'],
         hardWin: ['Dober spomin', 'Zmagaj igro na Težko.'],
         extremeWin: ['Strah in trepet', 'Zmagaj igro na Ekstremno.'],
-        allNames: ['Cela familija', `Premagaj vse: ${names.slice(0, -1).join(', ')} in ${names[names.length - 1]}.`]
+        allNames: ['Cela familija', `Premagaj vse: ${names.slice(0, -1).join(', ')} in ${names[names.length - 1]}.`],
+        coins1000: ['Prvi tisočak', 'Zberi 1.000 krajcarjev.'],
+        coins10000: ['Polna skrinja', 'Zberi 10.000 krajcarjev.'],
+        coins100000: ['Kraljevi zaklad', 'Zberi 100.000 krajcarjev.'],
+        jokerUsed: ['Druga priložnost', 'Porabi džokerja.'],
+        forties10: ['Kraljeva hiša', 'Reci 40 desetkrat.'],
+        hands200: ['Stari maček', 'Zmagaj 200 partij.'],
+        extreme10: [stG('Gospodar stroja', 'Gospodarica stroja'), 'Zmagaj 10 iger na Ekstremno.'],
+        exact66: ['Natanko 66', 'Reci Mam 66, ko maš natanko 66 točk.'],
+        doubleMarriage: ['Dvojna svatba', 'V eni partiji reci dvakrat 20 ali 40.'],
+        quickMatch: ['Blisk', 'Zmagaj igro v treh partijah.']
       };
     },
     jokerName: 'Džoker',
@@ -1516,12 +1536,23 @@ const ACHIEVEMENTS = [
   { id: 'joker', goal: 1, get: a => a.jokersEarned },
   { id: 'hardWin', goal: 1, get: a => a.hardWins },
   { id: 'extremeWin', goal: 1, get: a => a.extremeWins },
-  { id: 'allNames', goal: 7, get: a => a.beaten.length }
+  { id: 'allNames', goal: 7, get: a => a.beaten.length },
+  { id: 'coins1000', goal: 1000, get: () => purse.coins },
+  { id: 'coins10000', goal: 10000, get: () => purse.coins },
+  { id: 'coins100000', goal: 100000, get: () => purse.coins },
+  { id: 'jokerUsed', goal: 1, get: a => a.jokersUsed },
+  { id: 'forties10', goal: 10, get: a => a.forties },
+  { id: 'hands200', goal: 200, get: a => a.handsWon },
+  { id: 'extreme10', goal: 10, get: a => a.extremeWins },
+  { id: 'exact66', goal: 1, get: a => a.exact66 },
+  { id: 'doubleMarriage', goal: 1, get: a => a.doubleMarriages },
+  { id: 'quickMatch', goal: 1, get: a => a.quickMatches }
 ];
 
 const emptyAch = () => ({
   handsWon: 0, matchesWon: 0, streak: 0, bestStreak: 0, threes: 0, forties: 0, marriages: 0, closesWon: 0,
-  bestPoints: 0, shutouts: 0, comebacks: 0, jokersEarned: 0, hardWins: 0, extremeWins: 0, beaten: [], done: {}
+  bestPoints: 0, shutouts: 0, comebacks: 0, jokersEarned: 0, hardWins: 0, extremeWins: 0, beaten: [], done: {},
+  jokersUsed: 0, exact66: 0, doubleMarriages: 0, quickMatches: 0
 });
 
 const newlyDone = a => ACHIEVEMENTS.filter(d => !a.done[d.id] && d.get(a) >= d.goal).map(d => d.id);
@@ -1551,9 +1582,11 @@ function saveAch() {
 
 function recordAchievements(w, gp, matchOver) {
   const a = ach, won = w === YOU;
+  let married = 0;
   for (const e of S.log) {
-    if (e.t === 'marriage' && e.p === YOU) { a.marriages++; if (e.v === 40) a.forties++; }
+    if (e.t === 'marriage' && e.p === YOU) { married++; a.marriages++; if (e.v === 40) a.forties++; }
   }
+  if (married >= 2) a.doubleMarriages++;
   a.bestPoints = Math.max(a.bestPoints, S.pts[YOU]);
   a.streak = won ? a.streak + 1 : 0;
   a.bestStreak = Math.max(a.bestStreak, a.streak);
@@ -1561,6 +1594,8 @@ function recordAchievements(w, gp, matchOver) {
     a.handsWon++;
     if (gp === 3) a.threes++;
     if (S.closedBy === YOU) a.closesWon++;
+    const [how, who] = S.over.why[0];
+    if (how === 'claimed' && who === YOU && S.pts[YOU] === 66) a.exact66++;
   }
   if (S.over.jokerStreak) a.jokersEarned++;
   if (matchOver && won) {
@@ -1571,25 +1606,33 @@ function recordAchievements(w, gp, matchOver) {
     if (mode === 'extreme') a.extremeWins++;
     const name = CPU_NAMES[cpuName] ? cpuName : 'default';
     if (!a.beaten.includes(name)) a.beaten.push(name);
+    if (S.handCount <= 3) a.quickMatches++;
   }
-  // Each new achievement earns a joker, and earning one can unlock "Joker in your pocket" in turn.
-  S.over.unlocked = [];
-  S.over.achJokers = [];
+  const got = unlockAchievements('#over .gain');
+  S.over.unlocked = got.unlocked;
+  S.over.achJokers = got.jokers;
+  if (got.jokers.length) S.over.joker = true;
+}
+
+/* Marks every achievement that has just been reached. Each pays 50 krajcars and, below the limit, a joker;
+   the coins and the joker can reach further achievements, so it repeats until nothing new is reached. */
+function unlockAchievements(coinsFrom) {
+  const a = ach, unlocked = [], jokers = [];
   for (let ids = newlyDone(a); ids.length; ids = newlyDone(a)) {
     for (const id of ids) {
       a.done[id] = Date.now();
-      S.over.unlocked.push(id);
-      earn(50, '#over .gain');
+      unlocked.push(id);
+      earn(50, coinsFrom);
       if (rewards.jokers < JOKER_MAX) {
         rewards.jokers++;
         a.jokersEarned++;
-        S.over.achJokers.push(id);
-        S.over.joker = true;
+        jokers.push(id);
       }
     }
   }
   saveRewards();
   saveAch();
+  return { unlocked, jokers };
 }
 
 function saveStats() {
@@ -1636,6 +1679,7 @@ function finish(w, gp, why) {
   S.gp[w] += gp;
   S.over = { w, gp, why, matchOver: S.gp[w] >= GOAL };
   S.behind = Math.max(S.behind || 0, S.gp[CPU] - S.gp[YOU]);
+  S.handCount = (S.handCount || 0) + 1;
   recordResult(w, gp, why, S.over.matchOver);
 }
 
@@ -2519,7 +2563,7 @@ function achievementsHtml() {
       <div class="ach-body">
         <div class="ach-title">${title}</div>
         <div class="ach-desc">${desc}</div>
-        <div class="ach-progress"><span class="stat-bar"><span style="width: ${value / d.goal * 100}%"></span></span><span class="ach-count">${done ? '✓' : `${value}/${d.goal}`}</span></div>
+        <div class="ach-progress"><span class="stat-bar"><span style="width: ${value / d.goal * 100}%"></span></span><span class="ach-count">${done ? '✓' : `${fmtCoins(value)}/${fmtCoins(d.goal)}`}</span></div>
       </div>
     </li>`;
   }).join('');
@@ -2573,7 +2617,7 @@ function showNextUnlock() {
 
 let shownCoins = purse.coins, coinsFlying = false;
 
-const fmtCoins = n => Math.round(n).toLocaleString(lang === 'st' ? 'sl-SI' : 'en-US');
+const fmtCoins = n => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, lang === 'st' ? '.' : ',');
 
 function renderPurse() {
   const level = purseLevel(shownCoins);
@@ -2859,6 +2903,9 @@ function useJoker() {
   // Jokers earned in the hand being taken back go too, so a joker cannot pay for itself.
   rewards.jokers = lastMove.jokers - 1;
   rewards.streak = lastMove.streak;
+  ach.jokersUsed++;
+  const got = unlockAchievements(null);
+  if (got.unlocked.length) queueUnlocks(got.unlocked.map(id => [id, got.jokers.includes(id)]));
   saveRewards();
   S.note = [['jokerUsed', ...lastMove.what]];
   lastMove = null;
