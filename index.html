@@ -1393,39 +1393,22 @@ const STRINGS = {
   }
 };
 
-/* Katerina has her own remarks, in both languages: a hot-tempered Russian who loves to tease. */
+/* Katerina speaks bad English with a thick Russian accent, whatever language the game is in. */
 const KATERINA = {
-  en: {
-    cpuTrick: ['Davai, davai!', 'Mine. All mine!', 'Spasibo, darling!', 'Oy, that one burned, yes?', 'Khorosho!'],
-    youTrick: ['Nu, pogodi!', 'Careful, darling. I bite.', 'Do not play with fire.', 'Bozhe moy…', 'Take it. You will need it.'],
-    cpuMarriage: ['My king always obeys me.', 'Watch and learn, darling.', 'A wedding without vodka is no wedding!', 'Every king needs a Katerina.'],
-    youMarriage: ['Gorko! Gorko!', 'Nice wedding. Where is the vodka?', 'That king will be mine yet.', 'Oy, how romantic.'],
-    cpuClose: ['Door is locked. Now you are mine.', 'Now it gets hot.', 'No panic, this will be quick.', 'Playtime is over.'],
-    youClose: ['Oho, so brave!', 'You close? Nobody closes Katerina.', 'Nu, davai. Show me what you have.', 'You will regret this, darling.'],
-    cpuHand: ['Do svidaniya, darling!', 'Too spicy for you?', 'Is it my fault I am this good?', 'Moscow does not believe in tears.', 'Za zdorovye!'],
-    youHand: ['Chort poberi!', 'I let you win, so you do not cry.', 'Nu, pogodi!', 'I will remember this.', 'Nobody beats me twice.'],
-    cpuMatch: ['Katerina takes everything. Do svidaniya!', 'Moscow does not believe in tears.', 'And who is the tsarina now? Me.', 'Shall I pour you a consolation vodka?'],
-    youMatch: ['Molodets! Next time I tear you apart.', 'Fine, fine. The vodka is on me.', 'Chort poberi! Again, right now!', 'Now I am starting to like you.']
-  },
-  get st() {
-    const dear = stG('dragi', 'draga');
-    return {
-      cpuTrick: ['Davaj, davaj!', 'Moje. Vse moje!', `Spasibo, ${dear}!`, 'Oj, to pa peče, ne?', 'Harašo!'],
-      youTrick: ['Nu, pogodi!', `Pazi, ${dear}. Jaz grizem.`, 'Ne igraj se z ognjem.', 'Bože moj…', `Kar vzemi. Še boš ${stG('rabil', 'rabila')}.`],
-      cpuMarriage: ['Moj kralj me vedno uboga.', `Glej pa se uči, ${dear}.`, 'Svatba brez vodke ni svatba!', 'Vsak kralj rabi svojo Katerino.'],
-      youMarriage: ['Gorko! Gorko!', 'Lepa svatba. Kje je vodka?', 'Toti kralj bo še moj.', 'Oj, kak romantično.'],
-      cpuClose: [`Vrata so zaklenjena. Zaj si ${stG('moj', 'moja')}.`, 'Zaj bo vroče.', 'Brez panike, to bo hitro.', 'Konec heca.'],
-      youClose: [`Oho, kak si ${stG('korajžen', 'korajžna')}!`, 'Ti zapiraš? Katerine nihče ne zapre.', 'Nu, davaj. Pokaži, kaj maš.', `To boš še ${stG('obžaloval', 'obžalovala')}, ${dear}.`],
-      cpuHand: [`Do svidanja, ${dear}!`, 'Preveč ljuto zate?', 'Sem jaz kriva, če sem tak dobra?', 'Moskva solzam ne verjame.', 'Za zdorovje!'],
-      youHand: ['Čort poberi!', `Pustila sem ti, da ne boš ${stG('jokal', 'jokala')}.`, 'Nu, pogodi!', 'Toto si bom zapomnila.', 'Mene nihče ne premaga dvakrat.'],
-      cpuMatch: ['Katerina vzame vse. Do svidanja!', 'Moskva solzam ne verjame.', 'In kdo je zaj carica? Jaz.', 'Ti natočim eno vodko za tolažbo?'],
-      youMatch: ['Molodec! Drugič te raztrgam.', 'Dobro, dobro. Vodko plačam jaz.', 'Čort poberi! Še enkrat, takoj!', `Zaj si mi pa ${stG('začel', 'začela')} biti všeč.`]
-    };
-  }
+  cpuTrick: ['Davai, davai!', 'Is mine now, da?', 'Spasibo, darlink!', 'Zis card I eat for breakfast.', 'You sleep, Katerina take.', 'Ha! Vas too easy.'],
+  youTrick: ['Careful, darlink. I bite.', 'You play viz fire, da?', 'Okay, okay. You take zis vun.', 'Bozhe moy…', 'Vot? How you do zis?', 'Enjoy. Is last vun.'],
+  cpuMarriage: ['My king do vot I say.', 'Vatch and learn, darlink.', 'Vedding vizout vodka is not vedding!', 'Every king need his Katerina.'],
+  youMarriage: ['Gorko! Gorko!', 'Nice vedding. Vere is vodka?', 'Zis king, I steal him from you.', 'Oy, so romantic. I cry. Not.'],
+  cpuClose: ['Door is lock. Now you are mine.', 'Now is gettink hot in here.', 'No panic. Vill be qvick.', 'Play time is over, darlink.'],
+  youClose: ['Oho, so brave!', 'You close? Nobody close Katerina.', 'Nu, davai. Show me vot you have.', 'You vill regret zis, darlink.'],
+  cpuHand: ['Do svidaniya, darlink!', 'Too spicy for you, da?', 'Is not my fault I am so good.', 'Moscow not believe in tears.', 'I vin, you lose. Is simple.'],
+  youHand: ['Chort poberi!', 'I let you vin, so you not cry.', 'I vill remember zis.', 'Nobody beat me two times.', 'You cheat, da? I like it.'],
+  cpuMatch: ['Katerina take everysink. Do svidaniya!', 'Moscow not believe in tears.', 'Who is tsarina now? Me!', 'Come, I give you sad vodka.'],
+  youMatch: ['Molodets! Next time I break you.', 'Fine, fine. I pay for vodka.', 'Chort poberi! Again! Right now!', 'Hm. Now I start to like you.']
 };
 const isKaterina = () => cpuName === 'katerina';
 /* The remarks for the current opponent, or null when the opponent has none in this language. */
-const quipList = moment => isKaterina() ? KATERINA[lang === 'st' ? 'st' : 'en'][moment] : lang === 'st' ? STRINGS.st.quips[moment] : null;
+const quipList = moment => isKaterina() ? KATERINA[moment] : lang === 'st' ? STRINGS.st.quips[moment] : null;
 
 const L = () => STRINGS[lang] || STRINGS.en;
 const entriesText = list => typeof list === 'string' ? list : list.map(([key, ...args]) => L()[key](...args)).join(' ');
@@ -2321,7 +2304,7 @@ function cpuMove() {
   step();
 }
 
-/* ---------- The computer's remarks: in Štajerska slovenščina, and Katerina's in both languages ---------- */
+/* ---------- The computer's remarks: in Štajerska slovenščina, and Katerina's in her own English ---------- */
 
 let quipTimer = null, lastQuip = '';
 
