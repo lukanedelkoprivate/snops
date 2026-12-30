@@ -376,7 +376,10 @@ button.card.illegal { filter: brightness(.62); }
 }
 @keyframes quip-in { from { opacity: 0; scale: .85; } to { opacity: 1; scale: 1; } }
 @media (prefers-reduced-motion: reduce) { .quip { animation: none; } }
+.quip.hot { background: #b3222b; color: #fff; }
+.quip.hot::before { border-bottom-color: #b3222b; }
 .result-quip { font-family: var(--hand); font-size: 1.125rem; }
+.result-quip.hot { color: #b3222b; }
 .opp-marks { display: flex; gap: 6px; }
 .opp-marks:empty { display: none; }
 .marriage-chip {
@@ -827,7 +830,8 @@ const CPU_NAMES = {
   franci: ['Franci', 'Francija', 'Francijev'],
   boris: ['Boris', 'Borisa', 'Borisov'],
   branko: ['Branko', 'Brankota', 'Brankotov'],
-  marjan: ['Marjan', 'Marjana', 'Marjanov']
+  marjan: ['Marjan', 'Marjana', 'Marjanov'],
+  katerina: ['Katerina', 'Katerine', 'Katerinin', 'f']
 };
 const cpuNamed = () => CPU_NAMES[cpuName];
 const enName = () => cpuNamed() ? cpuNamed()[0] : 'Computer';
@@ -872,6 +876,8 @@ const stAcc = c => {
 const stCap = s => s[0].toUpperCase() + s.slice(1);
 /* Slovenian past tense depends on who is speaking: "Zaprl si" or "Zaprla si". */
 const stG = (man, woman) => gender === 'f' ? woman : man;
+/* The same for the opponent: "Branko je zaprl" but "Katerina je zaprla". */
+const stC = (man, woman) => cpuNamed() && cpuNamed()[3] === 'f' ? woman : man;
 const stMarriage = g => `${ST_SUIT_ADJ[SUITS.find(s => GLYPH[s] === g)]}ih`;
 
 const STRINGS = {
@@ -1022,7 +1028,27 @@ const STRINGS = {
         extreme10: ['Master of the machine', 'Win 10 matches in Extreme.'],
         exact66: ['Exactly 66', 'Claim 66 with exactly 66 points.'],
         doubleMarriage: ['Double wedding', 'Declare two marriages in one hand.'],
-        quickMatch: ['Lightning', 'Win a match in 3 hands.']
+        quickMatch: ['Lightning', 'Win a match in 3 hands.'],
+        katerina: ['From Russia with love', 'Win a match against Katerina.'],
+        katerina10: [gender === 'f' ? 'Tsarina' : 'Tsar', 'Win 10 matches against Katerina.'],
+        katerinaExtreme: ['Russian roulette', 'Beat Katerina in Extreme.'],
+        coins50000: ['Treasury', 'Collect 50,000 krajcars.'],
+        coins250000: ['Gold mine', 'Collect 250,000 krajcars.'],
+        coins1000000: ['Millionaire', 'Collect 1,000,000 krajcars.'],
+        matches100: ['Part of the furniture', 'Win 100 matches.'],
+        matchStreak3: ['Hat-trick', 'Win 3 matches in a row.'],
+        allModes: ['Up for anything', 'Win a match in every mode.'],
+        tricks1000: ['A thousand tricks', 'Win 1,000 tricks.'],
+        marriages100: ['Registrar', 'Declare 100 marriages, 20s or 40s.'],
+        single: ['Single life', 'Win a match without declaring a 20 or 40.'],
+        lastTrick: ['Last laugh', 'Win a hand with the last trick.'],
+        swaps10: ['Exchange office', 'Swap the trump jack 10 times.'],
+        trap: ['The trap', 'Close the stock and win the hand for 3 game points.'],
+        theirClose: ['Hoist by their own petard', 'Win a hand your opponent closed.'],
+        byAHair: ['By a hair', 'Win a match when your opponent has 6 game points.'],
+        fourAces: ['Four aces', 'Collect all four aces in one hand.'],
+        shortHand: ['Short work', 'Win a hand in 3 tricks or fewer.'],
+        jokers10: ['Time machine', 'Use 10 jokers.']
       };
     },
     jokerName: 'Joker',
@@ -1250,7 +1276,27 @@ const STRINGS = {
         extreme10: [stG('Gospodar stroja', 'Gospodarica stroja'), 'Zmagaj 10 iger na Ekstremno.'],
         exact66: ['Natanko 66', 'Reci Mam 66, ko maš natanko 66 točk.'],
         doubleMarriage: ['Dvojna svatba', 'V eni partiji reci dvakrat 20 ali 40.'],
-        quickMatch: ['Blisk', 'Zmagaj igro v treh partijah.']
+        quickMatch: ['Blisk', 'Zmagaj igro v treh partijah.'],
+        katerina: ['Iz Rusije z ljubeznijo', 'Zmagaj igro proti Katerini.'],
+        katerina10: [stG('Car', 'Carica'), 'Zmagaj 10 iger proti Katerini.'],
+        katerinaExtreme: ['Ruska ruleta', 'Premagaj Katerino na Ekstremno.'],
+        coins50000: ['Zakladnica', 'Zberi 50.000 krajcarjev.'],
+        coins250000: ['Zlati rudnik', 'Zberi 250.000 krajcarjev.'],
+        coins1000000: [stG('Milijonar', 'Milijonarka'), 'Zberi 1.000.000 krajcarjev.'],
+        matches100: ['Del inventarja', 'Zmagaj 100 iger.'],
+        matchStreak3: ['Tri v vrsto', 'Zmagaj 3 igre zapored.'],
+        allModes: [`Z vsemi žavbami ${stG('namazan', 'namazana')}`, 'Zmagaj igro na vsaki težavnosti.'],
+        tricks1000: ['Tisoč štihov', 'Poberi 1.000 štihov.'],
+        marriages100: [stG('Matičar', 'Matičarka'), 'Reci 100-krat 20 ali 40.'],
+        single: ['Samski stan', `Zmagaj igro, ne da bi ${stG('reko', 'rekla')} 20 ali 40.`],
+        lastTrick: ['Kdor se zadnji smeje', 'Zmagaj partijo z zadnjim štihom.'],
+        swaps10: ['Menjalnica', 'Zamenjaj adutovega pubeca 10-krat.'],
+        trap: ['Past', 'Zapri kup in zmagaj partijo za 3 za igro.'],
+        theirClose: ['Kdor drugemu jamo koplje', 'Zmagaj partijo, ki jo je zaprl nasprotnik.'],
+        byAHair: ['Za las', 'Zmagaj igro, ko ma nasprotnik že 6 za igro.'],
+        fourAces: ['Štirje asi', 'V eni partiji poberi vse štiri ase.'],
+        shortHand: ['Kratek postopek', 'Zmagaj partijo v največ 3 štihih.'],
+        jokers10: ['Časovni stroj', 'Porabi 10 džokerjev.']
       };
     },
     jokerName: 'Džoker',
@@ -1277,29 +1323,29 @@ const STRINGS = {
     closeStockBtn: 'Zapri',
     claimBtn: 'Mam 66',
     wonTrick: g => mode === 'hard' ? `Toti štih si ${stG('pobral', 'pobrala')}.` : `Toti štih si ${stG('pobral', 'pobrala')} (+${g}).`,
-    cpuWonTrick: () => `Toti štih je pobral ${stLower()}.`,
+    cpuWonTrick: () => `Toti štih je ${stC('pobral', 'pobrala')} ${stLower()}.`,
     drew: c => `${stG('Dobil', 'Dobila')} si ${stAcc(c)}.`,
     stockEmpty: () => 'Ni več kart, zaj velajo stroga pravila.',
-    swapped: (p, c) => `${stIs(p, `${stG('Zamenjal', 'Zamenjala')} si`, `${stName()} je zamenjal`)} adutovega pubeca za ${stAcc(c)}.`,
-    closed: p => stIs(p, `${stG('Zaprl', 'Zaprla')} si.`, `${stName()} je zaprl.`),
+    swapped: (p, c) => `${stIs(p, `${stG('Zamenjal', 'Zamenjala')} si`, `${stName()} je ${stC('zamenjal', 'zamenjala')}`)} adutovega pubeca za ${stAcc(c)}.`,
+    closed: p => stIs(p, `${stG('Zaprl', 'Zaprla')} si.`, `${stName()} je ${stC('zaprl', 'zaprla')}.`),
     declared: (p, v, g) => `${stIs(p, 'Maš', `${stName()} ma`)} ${stMarriage(g)} ${v} ${g}.`,
-    led: (p, c) => `${stIs(p, `${stG('Vrgo', 'Vrgla')} si`, `${stName()} je vrgo`)} ${stAcc(c)}.`,
-    ledHolds: (p, c, other) => `${stIs(p, `${stG('Vrgo', 'Vrgla')} si`, `${stName()} je vrgo`)} ${stAcc(c)}. V roki ${stIs(p, 'maš', 'ma')} še ${stAcc(other)}.`,
+    led: (p, c) => `${stIs(p, `${stG('Vrgo', 'Vrgla')} si`, `${stName()} je ${stC('vrgo', 'vrgla')}`)} ${stAcc(c)}.`,
+    ledHolds: (p, c, other) => `${stIs(p, `${stG('Vrgo', 'Vrgla')} si`, `${stName()} je ${stC('vrgo', 'vrgla')}`)} ${stAcc(c)}. V roki ${stIs(p, 'maš', 'ma')} še ${stAcc(other)}.`,
     announceTitle: v => `${stName()} ma ${v}!`,
     announceText: (v, s, isTrump) => `${stCap(ST_SUIT[s])}${isTrump ? ' je adut' : ''}`,
-    claimed: (p, n) => `${stIs(p, `${stG('Mel', 'Mela')} si`, `${stName()} je mel`)} ${n} točk.`,
-    closedMade: (p, n) => `${stIs(p, `${stG('Zaprl', 'Zaprla')} si in ${stG('mel', 'mela')}`, `${stName()} je zaprl in mel`)} ${n} točk.`,
-    lastTrick: (p, n) => `Zadnji štih ${stIs(p, `si ${stG('pobral', 'pobrala')}`, `je pobral ${stLower()}`)}, ${n} točk.`,
-    loserNoTricks: p => stIs(p, `Nisi ${stG('mel', 'mela')} štiha.`, `${stName()} ni mel štiha.`),
-    loserUnder33: p => `${stIs(p, `${stG('Mel', 'Mela')} si`, `${stName()} je mel`)} manj kot 33 točk.`,
-    loserOver33: p => `${stIs(p, `${stG('Mel', 'Mela')} si`, `${stName()} je mel`)} 33 točk ali več.`,
-    wrongClaim: (p, n) => `${stIs(p, `${stG('Reko', 'Rekla')} si 66, ${stG('mel', 'mela')} pa si`, `${stName()} je reko 66, mel pa je`)} samo ${n} točk.`,
-    closeFailed: p => stIs(p, `${stG('Zaprl', 'Zaprla')} si, pa nisi ${stG('prišel', 'prišla')} do 66.`, `${stName()} je zaprl, pa ni prišel do 66.`),
+    claimed: (p, n) => `${stIs(p, `${stG('Mel', 'Mela')} si`, `${stName()} je ${stC('mel', 'mela')}`)} ${n} točk.`,
+    closedMade: (p, n) => `${stIs(p, `${stG('Zaprl', 'Zaprla')} si in ${stG('mel', 'mela')}`, `${stName()} je ${stC('zaprl', 'zaprla')} in ${stC('mel', 'mela')}`)} ${n} točk.`,
+    lastTrick: (p, n) => `Zadnji štih ${stIs(p, `si ${stG('pobral', 'pobrala')}`, `je ${stC('pobral', 'pobrala')} ${stLower()}`)}, ${n} točk.`,
+    loserNoTricks: p => stIs(p, `Nisi ${stG('mel', 'mela')} štiha.`, `${stName()} ni ${stC('mel', 'mela')} štiha.`),
+    loserUnder33: p => `${stIs(p, `${stG('Mel', 'Mela')} si`, `${stName()} je ${stC('mel', 'mela')}`)} manj kot 33 točk.`,
+    loserOver33: p => `${stIs(p, `${stG('Mel', 'Mela')} si`, `${stName()} je ${stC('mel', 'mela')}`)} 33 točk ali več.`,
+    wrongClaim: (p, n) => `${stIs(p, `${stG('Reko', 'Rekla')} si 66, ${stG('mel', 'mela')} pa si`, `${stName()} je ${stC('reko', 'rekla')} 66, ${stC('mel', 'mela')} pa je`)} samo ${n} točk.`,
+    closeFailed: p => stIs(p, `${stG('Zaprl', 'Zaprla')} si, pa nisi ${stG('prišel', 'prišla')} do 66.`, `${stName()} je ${stC('zaprl', 'zaprla')}, pa ni ${stC('prišel', 'prišla')} do 66.`),
     noClaim: () => 'Nihče ni reko 66, zato je zmagal zadnji štih.',
-    forgot: (p, n) => `${stIs(p, `${stG('Mel', 'Mela')} si`, `${stName()} je mel`)} ${n} točk, ampak brez prijave.`,
-    handWin: p => stIs(p, `Ti si ${stG('zmagal', 'zmagala')} toto partijo`, `${stName()} je zmagal toto partijo`),
-    matchWin: p => stIs(p, `Ti si ${stG('zmagal', 'zmagala')} toto igro`, `${stName()} je zmagal toto igro`),
-    get defeatTitle() { return `${stName()} je zmagal toto igro`; },
+    forgot: (p, n) => `${stIs(p, `${stG('Mel', 'Mela')} si`, `${stName()} je ${stC('mel', 'mela')}`)} ${n} točk, ampak brez prijave.`,
+    handWin: p => stIs(p, `Ti si ${stG('zmagal', 'zmagala')} toto partijo`, `${stName()} je ${stC('zmagal', 'zmagala')} toto partijo`),
+    matchWin: p => stIs(p, `Ti si ${stG('zmagal', 'zmagala')} toto igro`, `${stName()} je ${stC('zmagal', 'zmagala')} toto igro`),
+    get defeatTitle() { return `${stName()} je ${stC('zmagal', 'zmagala')} toto igro`; },
     defeatSad: 'Drugič bo bolje…',
     get victoryTitle() { return `Ti si ${stG('zmagal', 'zmagala')} toto igro!`; },
     get quips() {
@@ -1317,7 +1363,7 @@ const STRINGS = {
       };
     },
     victoryHint: 'Klikni za naprej',
-    gain: (p, n) => `${stIs(p, `${stG('Dobil', 'Dobila')} si`, `${stName()} je dobil`)} ${n} za igro.`,
+    gain: (p, n) => `${stIs(p, `${stG('Dobil', 'Dobila')} si`, `${stName()} je ${stC('dobil', 'dobila')}`)} ${n} za igro.`,
     tallyYou: 'Tvoje točke v partiji',
     get tallyCpu() { return `Točke ${stGen()} v partiji`; },
     get tallyMatch() { return `Stanje v igri, ti : ${stLower()}`; },
@@ -1326,7 +1372,7 @@ const STRINGS = {
     newMatch: 'Nova igra',
     newMatchConfirm: 'Pritisni še enkrat za novo igro',
     closeBtn: 'Zapri',
-    noTricks: p => stIs(p, `Nisi ${stG('pobral', 'pobrala')} štiha.`, `${stName()} ni pobral štiha.`),
+    noTricks: p => stIs(p, `Nisi ${stG('pobral', 'pobrala')} štiha.`, `${stName()} ni ${stC('pobral', 'pobrala')} štiha.`),
     cardPoints: (n, m) => `Točk iz kart: ${n}${m > 0 ? `, plus ${m} iz 20 in 40` : ''}.`,
     trickLabel: n => `Štih ${n}`,
     trickPoints: (n, v) => `Štih ${n}: ${v} točk`,
@@ -1335,17 +1381,51 @@ const STRINGS = {
     logCloseLabel: 'Zapri',
     logMarriageLabel: v => `${v}`,
     logResultLabel: 'Konec',
-    logDeal: (trump, first, you, cpu, card) => `Adut je ${ST_SUIT[suit(card)]}, na mizi je ${trump}. ${stIs(first, `${stG('Začel', 'Začela')} si`, `Začel je ${stLower()}`)}.<br>
+    logDeal: (trump, first, you, cpu, card) => `Adut je ${ST_SUIT[suit(card)]}, na mizi je ${trump}. ${stIs(first, `${stG('Začel', 'Začela')} si`, `${stC('Začel', 'Začela')} je ${stLower()}`)}.<br>
       Tvoje karte: ${you}<br>
       Karte ${stGen()}: ${cpu}`,
-    logSwap: (p, c) => `${stIs(p, `${stG('Zamenjal', 'Zamenjala')} si`, `${stName()} je zamenjal`)} adutovega pubeca za ${c}.`,
-    logClose: p => stIs(p, `${stG('Zaprl', 'Zaprla')} si.`, `${stName()} je zaprl.`),
+    logSwap: (p, c) => `${stIs(p, `${stG('Zamenjal', 'Zamenjala')} si`, `${stName()} je ${stC('zamenjal', 'zamenjala')}`)} adutovega pubeca za ${c}.`,
+    logClose: p => stIs(p, `${stG('Zaprl', 'Zaprla')} si.`, `${stName()} je ${stC('zaprl', 'zaprla')}.`),
     logMarriage: (p, v, g) => `${stIs(p, 'Maš', `${stName()} ma`)} ${stMarriage(g)} ${v} ${g}.`,
-    logTrick: (lead, leadCard, reply, replyCard, w, gain, pts) => `${stIs(lead, `${stG('Vrgo', 'Vrgla')} si`, `${stName()} je vrgo`)} ${leadCard}. ${stIs(reply, `${stG('Dal', 'Dala')} si`, `${stName()} je dal`)} ${replyCard}.<br>
-      Štih ${stIs(w, `si ${stG('pobral', 'pobrala')}`, `je pobral ${stLower()}`)}, ${gain} točk. Stanje: ti ${pts[YOU]}, ${stLower()} ${pts[CPU]}.`,
-    logDrew: (you, cpu) => `<br>${stG('Dobil', 'Dobila')} si ${you}. ${stName()} je dobil ${cpu}.`
+    logTrick: (lead, leadCard, reply, replyCard, w, gain, pts) => `${stIs(lead, `${stG('Vrgo', 'Vrgla')} si`, `${stName()} je ${stC('vrgo', 'vrgla')}`)} ${leadCard}. ${stIs(reply, `${stG('Dal', 'Dala')} si`, `${stName()} je ${stC('dal', 'dala')}`)} ${replyCard}.<br>
+      Štih ${stIs(w, `si ${stG('pobral', 'pobrala')}`, `je ${stC('pobral', 'pobrala')} ${stLower()}`)}, ${gain} točk. Stanje: ti ${pts[YOU]}, ${stLower()} ${pts[CPU]}.`,
+    logDrew: (you, cpu) => `<br>${stG('Dobil', 'Dobila')} si ${you}. ${stName()} je ${stC('dobil', 'dobila')} ${cpu}.`
   }
 };
+
+/* Katerina has her own remarks, in both languages: a hot-tempered Russian who loves to tease. */
+const KATERINA = {
+  en: {
+    cpuTrick: ['Davai, davai!', 'Mine. All mine!', 'Spasibo, darling!', 'Oy, that one burned, yes?', 'Khorosho!'],
+    youTrick: ['Nu, pogodi!', 'Careful, darling. I bite.', 'Do not play with fire.', 'Bozhe moy…', 'Take it. You will need it.'],
+    cpuMarriage: ['My king always obeys me.', 'Watch and learn, darling.', 'A wedding without vodka is no wedding!', 'Every king needs a Katerina.'],
+    youMarriage: ['Gorko! Gorko!', 'Nice wedding. Where is the vodka?', 'That king will be mine yet.', 'Oy, how romantic.'],
+    cpuClose: ['Door is locked. Now you are mine.', 'Now it gets hot.', 'No panic, this will be quick.', 'Playtime is over.'],
+    youClose: ['Oho, so brave!', 'You close? Nobody closes Katerina.', 'Nu, davai. Show me what you have.', 'You will regret this, darling.'],
+    cpuHand: ['Do svidaniya, darling!', 'Too spicy for you?', 'Is it my fault I am this good?', 'Moscow does not believe in tears.', 'Za zdorovye!'],
+    youHand: ['Chort poberi!', 'I let you win, so you do not cry.', 'Nu, pogodi!', 'I will remember this.', 'Nobody beats me twice.'],
+    cpuMatch: ['Katerina takes everything. Do svidaniya!', 'Moscow does not believe in tears.', 'And who is the tsarina now? Me.', 'Shall I pour you a consolation vodka?'],
+    youMatch: ['Molodets! Next time I tear you apart.', 'Fine, fine. The vodka is on me.', 'Chort poberi! Again, right now!', 'Now I am starting to like you.']
+  },
+  get st() {
+    const dear = stG('dragi', 'draga');
+    return {
+      cpuTrick: ['Davaj, davaj!', 'Moje. Vse moje!', `Spasibo, ${dear}!`, 'Oj, to pa peče, ne?', 'Harašo!'],
+      youTrick: ['Nu, pogodi!', `Pazi, ${dear}. Jaz grizem.`, 'Ne igraj se z ognjem.', 'Bože moj…', `Kar vzemi. Še boš ${stG('rabil', 'rabila')}.`],
+      cpuMarriage: ['Moj kralj me vedno uboga.', `Glej pa se uči, ${dear}.`, 'Svatba brez vodke ni svatba!', 'Vsak kralj rabi svojo Katerino.'],
+      youMarriage: ['Gorko! Gorko!', 'Lepa svatba. Kje je vodka?', 'Toti kralj bo še moj.', 'Oj, kak romantično.'],
+      cpuClose: [`Vrata so zaklenjena. Zaj si ${stG('moj', 'moja')}.`, 'Zaj bo vroče.', 'Brez panike, to bo hitro.', 'Konec heca.'],
+      youClose: [`Oho, kak si ${stG('korajžen', 'korajžna')}!`, 'Ti zapiraš? Katerine nihče ne zapre.', 'Nu, davaj. Pokaži, kaj maš.', `To boš še ${stG('obžaloval', 'obžalovala')}, ${dear}.`],
+      cpuHand: [`Do svidanja, ${dear}!`, 'Preveč ljuto zate?', 'Sem jaz kriva, če sem tak dobra?', 'Moskva solzam ne verjame.', 'Za zdorovje!'],
+      youHand: ['Čort poberi!', `Pustila sem ti, da ne boš ${stG('jokal', 'jokala')}.`, 'Nu, pogodi!', 'Toto si bom zapomnila.', 'Mene nihče ne premaga dvakrat.'],
+      cpuMatch: ['Katerina vzame vse. Do svidanja!', 'Moskva solzam ne verjame.', 'In kdo je zaj carica? Jaz.', 'Ti natočim eno vodko za tolažbo?'],
+      youMatch: ['Molodec! Drugič te raztrgam.', 'Dobro, dobro. Vodko plačam jaz.', 'Čort poberi! Še enkrat, takoj!', `Zaj si mi pa ${stG('začel', 'začela')} biti všeč.`]
+    };
+  }
+};
+const isKaterina = () => cpuName === 'katerina';
+/* The remarks for the current opponent, or null when the opponent has none in this language. */
+const quipList = moment => isKaterina() ? KATERINA[lang === 'st' ? 'st' : 'en'][moment] : lang === 'st' ? STRINGS.st.quips[moment] : null;
 
 const L = () => STRINGS[lang] || STRINGS.en;
 const entriesText = list => typeof list === 'string' ? list : list.map(([key, ...args]) => L()[key](...args)).join(' ');
@@ -1536,7 +1616,7 @@ const ACHIEVEMENTS = [
   { id: 'joker', goal: 1, get: a => a.jokersEarned },
   { id: 'hardWin', goal: 1, get: a => a.hardWins },
   { id: 'extremeWin', goal: 1, get: a => a.extremeWins },
-  { id: 'allNames', goal: 7, get: a => a.beaten.length },
+  { id: 'allNames', goal: Object.keys(CPU_NAMES).length + 1, get: a => a.beaten.length },
   { id: 'coins1000', goal: 1000, get: () => purse.coins },
   { id: 'coins10000', goal: 10000, get: () => purse.coins },
   { id: 'coins100000', goal: 100000, get: () => purse.coins },
@@ -1546,24 +1626,51 @@ const ACHIEVEMENTS = [
   { id: 'extreme10', goal: 10, get: a => a.extremeWins },
   { id: 'exact66', goal: 1, get: a => a.exact66 },
   { id: 'doubleMarriage', goal: 1, get: a => a.doubleMarriages },
-  { id: 'quickMatch', goal: 1, get: a => a.quickMatches }
+  { id: 'quickMatch', goal: 1, get: a => a.quickMatches },
+  { id: 'katerina', goal: 1, get: a => a.katerinaWins },
+  { id: 'katerina10', goal: 10, get: a => a.katerinaWins },
+  { id: 'katerinaExtreme', goal: 1, get: a => a.katerinaExtreme },
+  { id: 'coins50000', goal: 50000, get: () => purse.coins },
+  { id: 'coins250000', goal: 250000, get: () => purse.coins },
+  { id: 'coins1000000', goal: 1000000, get: () => purse.coins },
+  { id: 'matches100', goal: 100, get: a => a.matchesWon },
+  { id: 'matchStreak3', goal: 3, get: a => a.bestMatchStreak },
+  { id: 'allModes', goal: MODES.length, get: a => a.modesWon.length },
+  { id: 'tricks1000', goal: 1000, get: a => a.tricks },
+  { id: 'marriages100', goal: 100, get: a => a.marriages },
+  { id: 'single', goal: 1, get: a => a.singles },
+  { id: 'lastTrick', goal: 1, get: a => a.lastTricks },
+  { id: 'swaps10', goal: 10, get: a => a.swaps },
+  { id: 'trap', goal: 1, get: a => a.traps },
+  { id: 'theirClose', goal: 1, get: a => a.theirCloses },
+  { id: 'byAHair', goal: 1, get: a => a.byAHair },
+  { id: 'fourAces', goal: 1, get: a => a.fourAces },
+  { id: 'shortHand', goal: 1, get: a => a.shortHands },
+  { id: 'jokers10', goal: 10, get: a => a.jokersUsed }
 ];
 
 const emptyAch = () => ({
   handsWon: 0, matchesWon: 0, streak: 0, bestStreak: 0, threes: 0, forties: 0, marriages: 0, closesWon: 0,
   bestPoints: 0, shutouts: 0, comebacks: 0, jokersEarned: 0, hardWins: 0, extremeWins: 0, beaten: [], done: {},
-  jokersUsed: 0, exact66: 0, doubleMarriages: 0, quickMatches: 0
+  jokersUsed: 0, exact66: 0, doubleMarriages: 0, quickMatches: 0,
+  katerinaWins: 0, katerinaExtreme: 0, matchStreak: 0, bestMatchStreak: 0, modesWon: [], tricks: 0, singles: 0,
+  lastTricks: 0, swaps: 0, traps: 0, theirCloses: 0, byAHair: 0, fourAces: 0, shortHands: 0
 });
 
 const newlyDone = a => ACHIEVEMENTS.filter(d => !a.done[d.id] && d.get(a) >= d.goal).map(d => d.id);
 
 /* The first time, earlier games count too, as far as the statistics recorded them. */
 function loadAch() {
+  const st = playerStats;
+  const later = {
+    matchStreak: st.streak, bestMatchStreak: st.bestStreak, tricks: st.tricks,
+    modesWon: Object.keys(st.modes).filter(id => st.modes[id][YOU] > 0)
+  };
   try {
     const saved = JSON.parse(localStorage.getItem('snops-achievements'));
-    if (saved) return { ...emptyAch(), ...saved };
+    if (saved) return { ...emptyAch(), ...later, ...saved };
   } catch (e) {}
-  const a = emptyAch(), st = playerStats;
+  const a = { ...emptyAch(), ...later };
   Object.assign(a, {
     handsWon: st.hands[YOU], matchesWon: st.matches[YOU], threes: st.threes, forties: st.marriages40,
     marriages: st.marriages20 + st.marriages40, closesWon: st.closesWon, bestPoints: st.bestHand,
@@ -1587,6 +1694,11 @@ function recordAchievements(w, gp, matchOver) {
     if (e.t === 'marriage' && e.p === YOU) { married++; a.marriages++; if (e.v === 40) a.forties++; }
   }
   if (married >= 2) a.doubleMarriages++;
+  // Followed from the first hand of a match, so a match already under way does not count.
+  S.single = (S.handCount === 1 || !!S.single) && !married;
+  a.swaps += S.log.filter(e => e.t === 'swap' && e.p === YOU).length;
+  a.tricks += S.tricks[YOU];
+  if (S.won[YOU].flat().filter(c => rank(c) === 'A').length === 4) a.fourAces++;
   a.bestPoints = Math.max(a.bestPoints, S.pts[YOU]);
   a.streak = won ? a.streak + 1 : 0;
   a.bestStreak = Math.max(a.bestStreak, a.streak);
@@ -1596,10 +1708,22 @@ function recordAchievements(w, gp, matchOver) {
     if (S.closedBy === YOU) a.closesWon++;
     const [how, who] = S.over.why[0];
     if (how === 'claimed' && who === YOU && S.pts[YOU] === 66) a.exact66++;
+    if (how === 'lastTrick' || how === 'noClaim' || how === 'closedMade') a.lastTricks++;
+    if (S.closedBy === YOU && gp === 3) a.traps++;
+    if (S.closedBy === CPU) a.theirCloses++;
+    if (S.tricks[YOU] + S.tricks[CPU] <= 3) a.shortHands++;
   }
   if (S.over.jokerStreak) a.jokersEarned++;
+  if (matchOver) {
+    a.matchStreak = won ? a.matchStreak + 1 : 0;
+    a.bestMatchStreak = Math.max(a.bestMatchStreak, a.matchStreak);
+  }
   if (matchOver && won) {
     a.matchesWon++;
+    if (S.single) a.singles++;
+    if (S.gp[CPU] === GOAL - 1) a.byAHair++;
+    if (!a.modesWon.includes(mode)) a.modesWon.push(mode);
+    if (cpuName === 'katerina') { a.katerinaWins++; if (mode === 'extreme') a.katerinaExtreme++; }
     if (!S.gp[CPU]) a.shutouts++;
     if ((S.behind || 0) >= 4) a.comebacks++;
     if (mode === 'hard') a.hardWins++;
@@ -2197,20 +2321,22 @@ function cpuMove() {
   step();
 }
 
-/* ---------- The computer's remarks, in Štajerska slovenščina only ---------- */
+/* ---------- The computer's remarks: in Štajerska slovenščina, and Katerina's in both languages ---------- */
 
 let quipTimer = null, lastQuip = '';
 
 function pickQuip(moment) {
-  const list = STRINGS.st.quips[moment];
+  const list = quipList(moment);
   const fresh = list.filter(q => q !== lastQuip);
   lastQuip = fresh[Math.floor(Math.random() * fresh.length)];
   return lastQuip;
 }
 
 function speak(moment, chance = 1) {
-  if (lang !== 'st' || Math.random() >= chance) return;
+  // Katerina cannot keep quiet.
+  if (!quipList(moment) || Math.random() >= chance * (isKaterina() ? 1.7 : 1)) return;
   const el = $('quip');
+  el.classList.toggle('hot', isKaterina());
   el.textContent = pickQuip(moment);
   el.hidden = false;
   clearTimeout(quipTimer);
@@ -3105,11 +3231,12 @@ function renderOver() {
   const title = matchOver ? L().matchWin(w) : L().handWin(w);
   // Picked once per hand, so changing a setting on this screen does not change the remark.
   const moment = (w === CPU ? 'cpu' : 'you') + (matchOver ? 'Match' : 'Hand');
-  S.over.quip = S.over.quip ?? Math.floor(Math.random() * STRINGS.st.quips[moment].length);
+  S.over.quip = S.over.quip ?? Math.floor(Math.random() * 60);
+  const remarks = quipList(moment);
   $('over').innerHTML = `<div class="scrim"><div class="result" role="dialog" aria-modal="true" aria-label="${title}">
     <h2>${title}</h2>
     <p>${entriesText(why)}</p>
-    ${lang === 'st' ? `<p class="result-quip">${stName()}: „${STRINGS.st.quips[moment][S.over.quip]}“</p>` : ''}
+    ${remarks ? `<p class="result-quip${isKaterina() ? ' hot' : ''}">${cpuNamed() ? cpuNamed()[0] : L().cpuDefault}: „${remarks[S.over.quip % remarks.length]}“</p>` : ''}
     <p class="gain">${L().gain(w, gp)}</p>
     ${w === YOU && !S.over.jokerStreak && rewards.streak && rewards.jokers < JOKER_MAX ? `<p class="joker-progress"><span class="joker-icon" aria-hidden="true">★</span> ${L().jokerToGo(JOKER_STREAK - rewards.streak)}</p>` : ''}
     ${canUndo() ? `<button class="btn ghost joker-use" data-act="joker"><span class="joker-icon" aria-hidden="true">★</span> ${L().jokerUse}</button>` : ''}
